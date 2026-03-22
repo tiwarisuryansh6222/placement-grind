@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRIND — Your Placement War Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0e;
+    --surface: #111114;
+    --surface2: #18181d;
+    --border: #222228;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #e8e8ec;
+    --text2: #888895;
+    --text3: #444450;
+    --green: #4ade80;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --purple: #a78bfa;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* LAYOUT */
+  .app { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-text {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+
+  .nav { padding: 16px 12px; flex: 1; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+
+  .nav-item.active {
+    background: rgba(232, 255, 71, 0.08);
+    color: var(--accent);
+    border-color: rgba(232, 255, 71, 0.15);
+  }
+
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+  .nav-section-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-family: var(--mono);
+    padding: 16px 12px 6px;
+  }
+
+  .sidebar-bottom {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .day-counter {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .day-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    font-family: var(--mono);
+    line-height: 1;
+  }
+
+  .day-label { font-size: 10px; color: var(--text2); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* MAIN */
+  .main {
+    margin-left: 220px;
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 32px; max-width: 1100px; }
+  .page.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 32px; }
+
+  .page-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+
+  /* MOTIVATION TICKER */
+  .ticker {
+    background: var(--accent);
+    color: #000;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 8px 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 35s linear infinite;
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(100vw); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-bottom: 12px;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* STATS ROW */
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-box::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .stat-box.blue::after { background: var(--blue); }
+  .stat-box.green::after { background: var(--green); }
+  .stat-box.orange::after { background: var(--accent2); }
+  .stat-box.purple::after { background: var(--purple); }
+
+  .stat-val {
+    font-size: 32px;
+    font-weight: 800;
+    font-family: var(--mono);
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin-top: 12px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); margin-bottom: 6px; font-family: var(--mono); }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s ease; }
+  .progress-fill.blue { background: var(--blue); }
+  .progress-fill.green { background: var(--green); }
+  .progress-fill.orange { background: var(--accent2); }
+
+  /* DSA SHEET */
+  .topic-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .topic-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .topic-header:hover { background: var(--surface2); }
+
+  .topic-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .topic-meta { display: flex; align-items: center; gap: 12px; }
+
+  .topic-count {
+    font-size: 11px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+
+  .topic-chevron { color: var(--text3); transition: transform 0.2s; font-size: 12px; }
+  .topic-block.open .topic-chevron { transform: rotate(90deg); }
+
+  .topic-questions { display: none; border-top: 1px solid var(--border); }
+  .topic-block.open .topic-questions { display: block; }
+
+  .question-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(34,34,40,0.5);
+    transition: background 0.1s;
+  }
+
+  .question-row:last-child { border-bottom: none; }
+  .question-row:hover { background: rgba(255,255,255,0.02); }
+
+  .q-check {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    font-size: 10px;
+  }
+
+  .q-check.done { background: var(--green); border-color: var(--green); color: #000; }
+
+  .q-name { font-size: 13px; flex: 1; }
+  .question-row.done .q-name { text-decoration: line-through; color: var(--text3); }
+
+  .diff-badge {
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: var(--mono);
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+
+  .diff-badge.easy { background: rgba(74, 222, 128, 0.1); color: var(--green); }
+  .diff-badge.medium { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+  .diff-badge.hard { background: rgba(248, 113, 113, 0.1); color: var(--red); }
+
+  /* PLANNER */
+  .week-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin: 20px 0 10px;
+  }
+
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    position: relative;
+  }
+
+  .day-card:hover { border-color: var(--accent); }
+
+  .day-card.today { border-color: var(--accent); }
+
+  .day-card.today::before {
+    content: 'TODAY';
+    position: absolute;
+    top: -1px; right: 12px;
+    background: var(--accent);
+    color: #000;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    font-family: var(--mono);
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 0 0 4px 4px;
+  }
+
+  .day-num-large {
+    font-size: 22px;
+    font-weight: 800;
+    font-family: var(--mono);
+    color: var(--text2);
+  }
+
+  .day-card.today .day-num-large { color: var(--accent); }
+
+  .day-card.completed { background: rgba(74, 222, 128, 0.04); border-color: rgba(74, 222, 128, 0.2); }
+  .day-card.completed .day-num-large { color: var(--green); }
+
+  .day-tasks { margin-top: 8px; }
+
+  .day-task-item {
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .day-task-item::before {
+    content: '';
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--text3);
+    flex-shrink: 0;
+  }
+
+  /* ROADMAP PHASE */
+  .phase-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .phase-block::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+
+  .phase-block.phase1::before { background: var(--blue); }
+  .phase-block.phase2::before { background: var(--accent); }
+  .phase-block.phase3::before { background: var(--accent2); }
+  .phase-block.phase4::before { background: var(--green); }
+
+  .phase-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .phase-days {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+
+  .phase-items { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .phase-tag {
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 10px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+
+  /* FAILURE BOOK */
+  .failure-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+  }
+
+  .failure-date {
+    font-size: 10px;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-bottom: 6px;
+  }
+
+  .failure-text { font-size: 13px; line-height: 1.6; color: var(--text2); }
+
+  .failure-lesson {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--green);
+    font-family: var(--mono);
+  }
+
+  /* INPUT / BUTTON */
+  input, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  input:focus, textarea:focus { border-color: var(--accent); }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn:hover { opacity: 0.85; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 11px;
+    border-radius: 5px;
+  }
+
+  /* SLEEP TIPS */
+  .tip-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  .tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+
+  .tip-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+
+  .tip-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  /* MOTIVATION WALL */
+  .quote-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quote-card::before {
+    content: '"';
+    position: absolute;
+    top: -10px; left: 16px;
+    font-size: 80px;
+    color: var(--border);
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+
+  .quote-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    padding-top: 16px;
+    color: var(--text);
+  }
+
+  /* WEEKLY CHALLENGE */
+  .challenge-card {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .challenge-card::before {
+    content: 'WEEK ' attr(data-week) ' CHALLENGE';
+    display: block;
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    color: var(--accent);
+    font-family: var(--mono);
+    margin-bottom: 10px;
+  }
+
+  .challenge-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+
+  .challenge-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  .challenge-tasks { margin-top: 14px; }
+
+  .c-task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .c-task:last-child { border-bottom: none; }
+
+  .c-check {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+
+  .c-check.done { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  /* DOMAIN */
+  .domain-option {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .domain-option:hover, .domain-option.selected {
+    border-color: var(--accent);
+    background: rgba(232, 255, 71, 0.04);
+  }
+
+  .domain-icon { font-size: 24px; margin-bottom: 10px; }
+
+  .domain-name { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+
+  .domain-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  .domain-roadmap {
+    margin-top: 12px;
+    display: none;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .domain-option.selected .domain-roadmap { display: flex; }
+
+  .domain-tag {
+    font-size: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+
+  /* PLATFORM SECTION */
+  .platform-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  .platform-logo { font-size: 22px; }
+
+  .platform-name { font-size: 14px; font-weight: 700; }
+
+  .platform-use { font-size: 12px; color: var(--text2); }
+
+  .platform-link {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--accent);
+    text-decoration: none;
+    font-family: var(--mono);
+    letter-spacing: 0.5px;
+  }
+
+  /* STREAK */
+  .streak-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 10px;
+  }
+
+  .streak-dot {
+    width: 20px; height: 20px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .streak-dot.done { background: var(--green); border-color: var(--green); }
+  .streak-dot.today { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(232,255,71,0.2); }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    width: 480px;
+    max-width: 90vw;
+  }
+
+  .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 11px; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; font-family: var(--mono); margin-bottom: 6px; display: block; }
+
+  .flex-end { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; width: fit-content; }
+
+  .tab {
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+
+  .tab.active { background: var(--accent); color: #000; }
+  .tab:hover:not(.active) { background: var(--surface2); color: var(--text); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .sidebar { width: 60px; }
+    .logo-text, .logo-sub, .nav-item span, .nav-section-label, .day-counter { display: none; }
+    .main { margin-left: 60px; }
+    .page { padding: 16px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .nav-item { padding: 12px; justify-content: center; }
+  }
+
+  .gap-12 { gap: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; }
+  .mb-8 { margin-bottom: 8px; }
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-text">GRIND</div>
+      <div class="logo-sub">Placement War Room</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">⚡</span><span>Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="showPage('planner')">
+        <span class="nav-icon">📅</span><span>50-Day Plan</span>
+      </div>
+      <div class="nav-item" onclick="showPage('dsa')">
+        <span class="nav-icon">💻</span><span>DSA Sheet</span>
+      </div>
+      <div class="nav-section-label">Grow</div>
+      <div class="nav-item" onclick="showPage('domain')">
+        <span class="nav-icon">🎯</span><span>Domain Track</span>
+      </div>
+      <div class="nav-item" onclick="showPage('challenges')">
+        <span class="nav-icon">🔥</span><span>Weekly Goals</span>
+      </div>
+      <div class="nav-item" onclick="showPage('platforms')">
+        <span class="nav-icon">🏆</span><span>Platforms</span>
+      </div>
+      <div class="nav-section-label">Mindset</div>
+      <div class="nav-item" onclick="showPage('motivation')">
+        <span class="nav-icon">💡</span><span>Motivation</span>
+      </div>
+      <div class="nav-item" onclick="showPage('failure')">
+        <span class="nav-icon">📓</span><span>Failure Book</span>
+      </div>
+      <div class="nav-item" onclick="showPage('sleep')">
+        <span class="nav-icon">⏰</span><span>Optimize Sleep</span>
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="day-counter">
+        <div class="day-num" id="currentDay">1</div>
+        <div class="day-label">Day of 50</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TICKER -->
+    <div class="ticker">
+      <span class="ticker-inner">
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WORK WHEN SAD. WORK WHEN HAPPY. WORK WHEN TIRED. WORK WHEN MOTIVATED. JUST WORK.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;THE JOB MARKET IS BRUTAL. YOU HAVE TO BE THE BEST.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONSISTENT. FOCUSED. RELENTLESS.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 DSA PROBLEMS A DAY. NO EXCUSES.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;YOUR COMPETITOR IS SOLVING PROBLEMS WHILE YOU READ THIS.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;//&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;50 DAYS CAN CHANGE EVERYTHING. START NOW.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      </span>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">War Room 🔥</div>
+        <div class="page-subtitle">// your placement command center</div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:16px">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-dsa">0</div>
+          <div class="stat-label">DSA Problems Done</div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>Progress</span><span id="stat-dsa-pct">0%</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="dsa-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="stat-box blue">
+          <div class="stat-val" id="stat-streak">0</div>
+          <div class="stat-label">Day Streak 🔥</div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>50 Day Goal</span><span id="stat-streak-pct">0%</span></div>
+            <div class="progress-bar"><div class="progress-fill blue" id="streak-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="stat-box green">
+          <div class="stat-val" id="stat-week">0</div>
+          <div class="stat-label">This Week Done</div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>Weekly Target: 21</span><span id="stat-week-pct">0%</span></div>
+            <div class="progress-bar"><div class="progress-fill green" id="week-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="stat-box orange">
+          <div class="stat-val" id="stat-failures">0</div>
+          <div class="stat-label">Failures Logged</div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>Lessons Learned</span></div>
+            <div class="progress-bar"><div class="progress-fill orange" style="width:100%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px">
+
+        <!-- TODAY'S TASKS -->
+        <div class="card">
+          <div class="card-title">Today's Mission</div>
+          <div id="today-tasks">
+            <div class="c-task">
+              <div class="c-check" onclick="toggleTask(this)"></div>
+              <span>DSA: Solve Problem #1 from Striver's sheet</span>
+            </div>
+            <div class="c-task">
+              <div class="c-check" onclick="toggleTask(this)"></div>
+              <span>DSA: Solve Problem #2 from Striver's sheet</span>
+            </div>
+            <div class="c-task">
+              <div class="c-check" onclick="toggleTask(this)"></div>
+              <span>DSA: Solve Problem #3 from Striver's sheet</span>
+            </div>
+            <div class="c-task">
+              <div class="c-check" onclick="toggleTask(this)"></div>
+              <span>Domain (45 min): Full Stack study / project work</span>
+            </div>
+            <div class="c-task">
+              <div class="c-check" onclick="toggleTask(this)"></div>
+              <span>Revise yesterday's DSA solutions (20 min)</span>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <button class="btn btn-sm" onclick="openAddTaskModal()">+ Add Task</button>
+          </div>
+        </div>
+
+        <!-- STREAK TRACKER -->
+        <div class="card">
+          <div class="card-title">50-Day Streak Grid</div>
+          <div class="streak-dots" id="streak-grid"></div>
+          <div style="margin-top:14px; display:flex; gap:8px; align-items:center">
+            <button class="btn btn-sm" onclick="markToday()">Mark Today Done</button>
+            <span style="font-size:11px;color:var(--text3);font-family:var(--mono)">Day <span id="td-num">1</span> / 50</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAILY QUOTE -->
+      <div class="card" style="border-left: 3px solid var(--accent)">
+        <div class="card-title">Daily Fuel</div>
+        <div style="font-size:18px;font-weight:800;line-height:1.5;color:var(--text)" id="daily-quote">"Loading your daily fuel..."</div>
+        <div style="margin-top:12px">
+          <button class="btn-outline btn-sm" onclick="newQuote()">Next Quote</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DSA PAGE -->
+    <div class="page" id="page-dsa">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="page-title">Striver's SDE Sheet</div>
+            <div class="page-subtitle">// 191 problems · 3 per day · your roadmap to crack interviews</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div style="font-size:11px;color:var(--text2);font-family:var(--mono)"><span id="dsa-done-count">0</span> / 191 solved</div>
+          </div>
+        </div>
+        <div class="progress-wrap" style="margin-top:12px">
+          <div class="progress-bar" style="height:6px"><div class="progress-fill" id="dsa-main-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div id="dsa-topics"></div>
+    </div>
+
+    <!-- PLANNER PAGE -->
+    <div class="page" id="page-planner">
+      <div class="page-header">
+        <div class="page-title">50-Day Battle Plan</div>
+        <div class="page-subtitle">// every day is a mission. miss a day, fall behind.</div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('plan50', this)">50-Day Roadmap</div>
+        <div class="tab" onclick="switchTab('plan20', this)">20-Day Intensive</div>
+      </div>
+
+      <div class="tab-content active" id="tab-plan50">
+        <div id="planner-days"></div>
+      </div>
+
+      <div class="tab-content" id="tab-plan20">
+        <div id="planner-20days"></div>
+      </div>
+    </div>
+
+    <!-- DOMAIN PAGE -->
+    <div class="page" id="page-domain">
+      <div class="page-header">
+        <div class="page-title">Your Domain: Full Stack + AI</div>
+        <div class="page-subtitle">// you build it. you make it intelligent. that's the combo companies are hiring for.</div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="domain-option selected" onclick="selectDomain(this, 'fullstack')">
+          <div class="domain-icon">⚡</div>
+          <div class="domain-name">Full Stack + AI <span style="font-size:10px;background:var(--accent);color:#000;padding:2px 7px;border-radius:3px;font-family:var(--mono);vertical-align:middle;margin-left:6px">YOUR PICK</span></div>
+          <div class="domain-desc">Build complete AI-powered web products. The rarest and most hired combo right now — you can code it AND make it intelligent. Perfect for your Python + Linux background.</div>
+          <div class="domain-roadmap" style="display:flex">
+            <span class="domain-tag">HTML/CSS/JS</span><span class="domain-tag">React</span><span class="domain-tag">Python/Flask</span><span class="domain-tag">REST APIs</span><span class="domain-tag">SQL</span><span class="domain-tag">OpenAI API</span><span class="domain-tag">LangChain</span><span class="domain-tag">Deploy</span>
+          </div>
+        </div>
+        <div class="domain-option" onclick="selectDomain(this, 'ml')">
+          <div class="domain-icon">🤖</div>
+          <div class="domain-name">Machine Learning / AI</div>
+          <div class="domain-desc">The hottest field right now. Requires strong math + Python. Amazing for research, product ML, and AI companies.</div>
+          <div class="domain-roadmap">
+            <span class="domain-tag">Python</span><span class="domain-tag">NumPy/Pandas</span><span class="domain-tag">Sklearn</span><span class="domain-tag">Stats/Math</span><span class="domain-tag">ML Algorithms</span><span class="domain-tag">DL/PyTorch</span><span class="domain-tag">Projects</span>
+          </div>
+        </div>
+        <div class="domain-option" onclick="selectDomain(this, 'competitive')">
+          <div class="domain-icon">⚔️</div>
+          <div class="domain-name">Competitive Programming + CS Core</div>
+          <div class="domain-desc">Pure algorithmic strength. Preferred by FAANG, Microsoft, Google. Combine with OS/DBMS/Networks for interviews.</div>
+          <div class="domain-roadmap">
+            <span class="domain-tag">CP on CF/CC</span><span class="domain-tag">Graphs</span><span class="domain-tag">DP mastery</span><span class="domain-tag">OS</span><span class="domain-tag">DBMS</span><span class="domain-tag">Networks</span><span class="domain-tag">OOP</span>
+          </div>
+        </div>
+        <div class="domain-option" onclick="selectDomain(this, 'devops')">
+          <div class="domain-icon">☁️</div>
+          <div class="domain-name">Cloud / DevOps / Backend</div>
+          <div class="domain-desc">Infrastructure, reliability, scale. SRE and backend roles at big tech. Highly paid and in demand.</div>
+          <div class="domain-roadmap">
+            <span class="domain-tag">Linux</span><span class="domain-tag">AWS/GCP</span><span class="domain-tag">Docker</span><span class="domain-tag">Kubernetes</span><span class="domain-tag">CI/CD</span><span class="domain-tag">System Design</span><span class="domain-tag">Python/Go</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="domain-detail" style="display:block">
+        <div class="card" style="border-color:var(--accent)">
+          <div class="card-title">Your Domain Roadmap — Full Stack + AI (50 Days)</div>
+          <div id="domain-roadmap-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY CHALLENGES PAGE -->
+    <div class="page" id="page-challenges">
+      <div class="page-header">
+        <div class="page-title">Weekly Challenges</div>
+        <div class="page-subtitle">// each week has a boss fight. defeat it.</div>
+      </div>
+      <div id="weekly-challenges"></div>
+    </div>
+
+    <!-- PLATFORMS PAGE -->
+    <div class="page" id="page-platforms">
+      <div class="page-header">
+        <div class="page-title">Your Coding Arenas</div>
+        <div class="page-subtitle">// know where to fight and what each platform is for</div>
+      </div>
+
+      <div class="platform-row">
+        <div class="platform-logo">🟡</div>
+        <div>
+          <div class="platform-name">LeetCode</div>
+          <div class="platform-use">Primary for DSA. Do daily problems + Striver's sheet here. Mock interviews. Must-have.</div>
+        </div>
+        <a href="https://leetcode.com" target="_blank" class="platform-link">↗ Open</a>
+      </div>
+      <div class="platform-row">
+        <div class="platform-logo">🔵</div>
+        <div>
+          <div class="platform-name">CodeChef</div>
+          <div class="platform-use">Monthly contests. Rated competitions. Use to build contest rating and ranking.</div>
+        </div>
+        <a href="https://codechef.com" target="_blank" class="platform-link">↗ Open</a>
+      </div>
+      <div class="platform-row">
+        <div class="platform-logo">🔴</div>
+        <div>
+          <div class="platform-name">Codeforces</div>
+          <div class="platform-use">Best for competitive programming. Div 2/3 rounds weekly. Essential to reach Expert+.</div>
+        </div>
+        <a href="https://codeforces.com" target="_blank" class="platform-link">↗ Open</a>
+      </div>
+      <div class="platform-row">
+        <div class="platform-logo">🟢</div>
+        <div>
+          <div class="platform-name">GeeksforGeeks</div>
+          <div class="platform-use">Theory + practice. Best for Indian placement prep. GFG contests and 160 days DSA.</div>
+        </div>
+        <a href="https://geeksforgeeks.org" target="_blank" class="platform-link">↗ Open</a>
+      </div>
+      <div class="platform-row">
+        <div class="platform-logo">⚫</div>
+        <div>
+          <div class="platform-name">HackerRank</div>
+          <div class="platform-use">Company-specific OA practice. Some companies directly use HR for assessments.</div>
+        </div>
+        <a href="https://hackerrank.com" target="_blank" class="platform-link">↗ Open</a>
+      </div>
+
+      <div class="card mt-24">
+        <div class="card-title">Weekly Platform Schedule</div>
+        <div style="font-size:13px;color:var(--text2);line-height:2">
+          <strong style="color:var(--text)">Mon–Fri:</strong> 3 LeetCode problems from Striver's sheet<br>
+          <strong style="color:var(--text)">Saturday:</strong> 1 CodeChef or Codeforces rated contest<br>
+          <strong style="color:var(--text)">Sunday:</strong> GFG revision + weak topic practice<br>
+          <strong style="color:var(--text)">Daily:</strong> Check CF/CC problem of the day
+        </div>
+      </div>
+    </div>
+
+    <!-- MOTIVATION PAGE -->
+    <div class="page" id="page-motivation">
+      <div class="page-header">
+        <div class="page-title">Fuel Wall</div>
+        <div class="page-subtitle">// read one. breathe. code.</div>
+      </div>
+      <div class="grid-2" id="quotes-wall"></div>
+    </div>
+
+    <!-- FAILURE BOOK PAGE -->
+    <div class="page" id="page-failure">
+      <div class="page-header">
+        <div class="page-title">Failure Book 📓</div>
+        <div class="page-subtitle">// every failure logged is a lesson gained. don't hide from it.</div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">Log a Failure</div>
+        <div class="form-group">
+          <label class="form-label">What happened?</label>
+          <textarea id="fail-what" placeholder="Couldn't solve the DP problem. Wasted 3 hours on brute force..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lesson / what I'll do differently</label>
+          <textarea id="fail-lesson" placeholder="Next time I'll first identify the pattern, check if it's DP, then think optimal..."></textarea>
+        </div>
+        <button class="btn" onclick="logFailure()">Log It</button>
+      </div>
+
+      <div id="failure-list">
+        <div class="failure-entry">
+          <div class="failure-date">Day 1 · Starter Entry</div>
+          <div class="failure-text">This is your failure book. Every time you skip a day, fail a problem, bomb a mock — write it here. The goal is not to be ashamed. The goal is to never repeat it.</div>
+          <div class="failure-lesson">→ Lesson: Logging failure is the first step to eliminating it.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLEEP PAGE -->
+    <div class="page" id="page-sleep">
+      <div class="page-header">
+        <div class="page-title">Sleep Optimization</div>
+        <div class="page-subtitle">// sleep less, recover more. work smarter, not just longer.</div>
+      </div>
+
+      <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;color:var(--red);line-height:1.6">
+        ⚠️ <strong>Important:</strong> The goal is not to destroy your body. 6–7 hours of quality sleep > 9 hours of broken sleep. These tips help you get MORE done in less time.
+      </div>
+
+      <div class="tip-item">
+        <div class="tip-icon">⏰</div>
+        <div>
+          <div class="tip-title">Fix Your Sleep Window</div>
+          <div class="tip-desc">Sleep at 12 AM, wake at 6 AM. 6 hours of consistent sleep is better than random 8. Your body needs consistency, not duration.</div>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">📵</div>
+        <div>
+          <div class="tip-title">No Screen 30 Min Before Sleep</div>
+          <div class="tip-desc">Blue light kills melatonin. Use this 30 mins to review what you solved today — no Instagram, no YouTube.</div>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">🌅</div>
+        <div>
+          <div class="tip-title">5-Minute Morning Activation</div>
+          <div class="tip-desc">Wake up → splash cold water → 10 pushups → read your goals. This kills sleep inertia and activates your brain in 5 minutes. No snooze.</div>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">☀️</div>
+        <div>
+          <div class="tip-title">Code in Deep Work Blocks</div>
+          <div class="tip-desc">9 AM–12 PM and 8 PM–11 PM are your peak blocks. Do DSA in these windows. Don't waste these on social media.</div>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">💤</div>
+        <div>
+          <div class="tip-title">20-Minute Power Nap (Optional)</div>
+          <div class="tip-desc">If you feel low between 2–4 PM, take a 20-min nap. Not more. Set an alarm. This resets your brain for evening grind.</div>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">🚫</div>
+        <div>
+          <div class="tip-title">Cut Caffeine After 4 PM</div>
+          <div class="tip-desc">Tea/coffee after 4 PM delays sleep by 90 minutes average. You think you're focused. You're just delaying recovery.</div>
+        </div>
+      </div>
+      <div class="tip-item">
+        <div class="tip-icon">📓</div>
+        <div>
+          <div class="tip-title">Brain Dump Before Sleep</div>
+          <div class="tip-desc">Write 3 things: what you solved, what you're stuck on, what to do tomorrow. This offloads your brain and gives you better sleep.</div>
+        </div>
+      </div>
+
+      <div class="card mt-24">
+        <div class="card-title">Recommended Schedule</div>
+        <div style="font-family:var(--mono);font-size:12px;line-height:2.2;color:var(--text2)">
+      <span style="color:var(--accent)">06:00</span> — Wake. Cold water. 10 pushups. Read today's goal.<br>
+          <span style="color:var(--accent)">06:30</span> — Revise yesterday's 3 DSA problems (20 min)<br>
+          <span style="color:var(--accent)">07:00</span> — Morning routine / breakfast / commute<br>
+          <span style="color:var(--accent)">09:00</span> — Classes / college<br>
+          <span style="color:var(--accent)">13:00</span> — Lunch break: watch 1 concept video (no full screen, audio ok)<br>
+          <span style="color:var(--accent)">14:00</span> — Free period / library: DSA Problem #1 (45 min)<br>
+          <span style="color:var(--accent)">16:00</span> — Back home. Power nap 20 min if needed. No more.<br>
+          <span style="color:var(--accent)">17:00</span> — Domain study: Full Stack (HTML/JS/React/Flask) — 45 min<br>
+          <span style="color:var(--accent)">18:00</span> — Break. Walk. Eat. No phone doom-scroll.<br>
+          <span style="color:var(--accent)">19:00</span> — DSA Problem #2 + #3 (90 min deep work)<br>
+          <span style="color:var(--accent)">20:30</span> — Domain project work or LeetCode discussion reading<br>
+          <span style="color:var(--accent)">21:30</span> — Brain dump: what you solved, what blocked you, tomorrow's plan<br>
+          <span style="color:var(--accent)">22:00</span> — Wind down. No screens ideally.<br>
+          <span style="color:var(--accent)">23:30</span> — Sleep. 6.5 hrs minimum.
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ADD TASK MODAL -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal">
+    <div class="modal-title">Add Task</div>
+    <div class="form-group">
+      <label class="form-label">Task</label>
+      <input type="text" id="new-task-input" placeholder="e.g. Solve Two Sum on LeetCode">
+    </div>
+    <div class="flex-end">
+      <button class="btn-outline" onclick="closeModal('task-modal')">Cancel</button>
+      <button class="btn" onclick="addTask()">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const DSA_TOPICS = [
+  { name: "Arrays — Part I", day: "Day 1–2", questions: [
+    {name:"Set Matrix Zeroes",diff:"medium"},{name:"Pascal's Triangle",diff:"easy"},{name:"Next Permutation",diff:"medium"},
+    {name:"Kadane's Algorithm",diff:"medium"},{name:"Sort 0s 1s 2s",diff:"medium"},{name:"Stock Buy & Sell",diff:"easy"}
+  ]},
+  { name: "Arrays — Part II", day: "Day 2–3", questions: [
+    {name:"Rotate Matrix",diff:"medium"},{name:"Merge Overlapping Subintervals",diff:"medium"},{name:"Merge Sorted Arrays",diff:"medium"},
+    {name:"Find Duplicate in Array",diff:"medium"},{name:"Repeat and Missing Number",diff:"hard"},{name:"Count Inversions",diff:"hard"}
+  ]},
+  { name: "Arrays — Part III", day: "Day 4–5", questions: [
+    {name:"Search in 2D Matrix",diff:"medium"},{name:"Pow(x,n)",diff:"medium"},{name:"Majority Element (>n/2)",diff:"easy"},
+    {name:"Majority Element (>n/3)",diff:"medium"},{name:"Grid Unique Paths",diff:"medium"},{name:"Reverse Pairs",diff:"hard"}
+  ]},
+  { name: "Arrays — Part IV", day: "Day 5–6", questions: [
+    {name:"2 Sum Problem",diff:"medium"},{name:"4 Sum Problem",diff:"medium"},{name:"Longest Consecutive Sequence",diff:"medium"},
+    {name:"Largest Subarray with 0 sum",diff:"medium"},{name:"Count subarrays with xor K",diff:"hard"},{name:"Longest Substring without repeat",diff:"medium"}
+  ]},
+  { name: "Linked List — Part I", day: "Day 7–8", questions: [
+    {name:"Reverse a LinkedList",diff:"easy"},{name:"Find Middle of LinkedList",diff:"easy"},{name:"Merge Two Sorted Lists",diff:"easy"},
+    {name:"Remove N-th node from end",diff:"medium"},{name:"Add Two Numbers",diff:"medium"},{name:"Delete a given Node",diff:"easy"}
+  ]},
+  { name: "Linked List — Part II", day: "Day 8–9", questions: [
+    {name:"Find intersection point",diff:"easy"},{name:"Detect a cycle",diff:"easy"},{name:"Reverse a LL in groups of K",diff:"hard"},
+    {name:"Check if LL is palindrome",diff:"medium"},{name:"Flattening a Linked List",diff:"hard"},{name:"Rotate a LL",diff:"medium"}
+  ]},
+  { name: "Linked List & Arrays", day: "Day 9–10", questions: [
+    {name:"3 Sum",diff:"medium"},{name:"Trapping Rainwater",diff:"hard"},{name:"Remove Duplicate from Sorted Array",diff:"easy"},
+    {name:"Max Consecutive Ones",diff:"easy"},{name:"Clone a Linked List with random pointers",diff:"medium"},{name:"LRU Cache",diff:"hard"}
+  ]},
+  { name: "Greedy Algorithms", day: "Day 11–12", questions: [
+    {name:"N meetings in one room",diff:"easy"},{name:"Minimum number of platforms",diff:"medium"},{name:"Job Sequencing Problem",diff:"medium"},
+    {name:"Fractional Knapsack",diff:"medium"},{name:"Greedy algorithm to find min coins",diff:"easy"},{name:"Activity Selection",diff:"easy"}
+  ]},
+  { name: "Recursion", day: "Day 12–13", questions: [
+    {name:"Subset Sums",diff:"medium"},{name:"Subset-II",diff:"medium"},{name:"Combination Sum-I",diff:"medium"},
+    {name:"Combination Sum-II",diff:"medium"},{name:"Palindrome Partitioning",diff:"hard"},{name:"K-th permutation sequence",diff:"hard"}
+  ]},
+  { name: "Recursion & Backtracking", day: "Day 13–14", questions: [
+    {name:"N Queens Problem",diff:"hard"},{name:"Sudoku Solver",diff:"hard"},{name:"M Coloring Problem",diff:"medium"},
+    {name:"Rat in a Maze",diff:"medium"},{name:"Print all permutations",diff:"medium"},{name:"Word Break",diff:"medium"}
+  ]},
+  { name: "Binary Search", day: "Day 14–16", questions: [
+    {name:"Nth Root of a Number",diff:"medium"},{name:"Matrix Median",diff:"hard"},{name:"Find element in sorted rotated array",diff:"medium"},
+    {name:"Search Single Element in Sorted Array",diff:"medium"},{name:"Find Peak Element",diff:"medium"},{name:"Find M-th element of two sorted arrays",diff:"hard"},
+    {name:"K-th element of two sorted arrays",diff:"hard"},{name:"Allocate Minimum Pages",diff:"hard"}
+  ]},
+  { name: "Heaps", day: "Day 16–17", questions: [
+    {name:"Max Heap, Min Heap Implementation",diff:"medium"},{name:"Kth Largest Element",diff:"medium"},{name:"Maximum Sum Combination",diff:"medium"},
+    {name:"Find Median from Data Stream",diff:"hard"},{name:"Merge K Sorted arrays",diff:"hard"},{name:"K Most Frequent Elements",diff:"medium"}
+  ]},
+  { name: "Stack & Queue — Part I", day: "Day 17–18", questions: [
+    {name:"Implement Stack using Arrays",diff:"easy"},{name:"Implement Queue using Arrays",diff:"easy"},{name:"Implement Stack using Queue",diff:"medium"},
+    {name:"Implement Queue using Stack",diff:"medium"},{name:"Check for Balanced Parentheses",diff:"easy"},{name:"Next Greater Element",diff:"medium"},
+    {name:"Sort a Stack",diff:"medium"}
+  ]},
+  { name: "Stack & Queue — Part II", day: "Day 19–21", questions: [
+    {name:"Next Smaller Element",diff:"medium"},{name:"LRU Cache",diff:"hard"},{name:"LFU Cache",diff:"hard"},
+    {name:"Largest Rectangle in Histogram",diff:"hard"},{name:"Sliding Window Maximum",diff:"hard"},{name:"Implement Min Stack",diff:"medium"},
+    {name:"Rotten Oranges",diff:"medium"},{name:"Stock Span Problem",diff:"medium"},{name:"The Celebrity Problem",diff:"medium"},{name:"Maximum of Minimum for every window size",diff:"hard"}
+  ]},
+  { name: "Strings — Part I", day: "Day 21–22", questions: [
+    {name:"Reverse Words in a String",diff:"medium"},{name:"Longest Palindrome in a string",diff:"medium"},{name:"Roman Number to Integer",diff:"easy"},
+    {name:"Implement ATOI/STRSTR",diff:"medium"},{name:"Longest Common Prefix",diff:"easy"},{name:"Rabin Karp",diff:"medium"}
+  ]},
+  { name: "Strings — Part II", day: "Day 22–23", questions: [
+    {name:"Z-Function",diff:"medium"},{name:"KMP Algorithm",diff:"hard"},{name:"Minimum characters needed to be inserted to make string palindrome",diff:"hard"},
+    {name:"Check for Anagram",diff:"easy"},{name:"Count and Say",diff:"medium"},{name:"Compare Version Numbers",diff:"medium"}
+  ]},
+  { name: "Binary Tree — Part I", day: "Day 24–26", questions: [
+    {name:"Inorder Traversal",diff:"easy"},{name:"Preorder Traversal",diff:"easy"},{name:"Postorder Traversal",diff:"easy"},
+    {name:"Morris Inorder Traversal",diff:"medium"},{name:"Morris Preorder Traversal",diff:"medium"},{name:"Left/Right View of Tree",diff:"medium"},
+    {name:"Bottom View of Tree",diff:"medium"},{name:"Top View of Tree",diff:"medium"},{name:"Level order Traversal",diff:"medium"},
+    {name:"Vertical Order Traversal",diff:"hard"},{name:"Root to Node path",diff:"medium"},{name:"Max Width of Binary Tree",diff:"medium"}
+  ]},
+  { name: "Binary Tree — Part II", day: "Day 26–27", questions: [
+    {name:"Height of Binary Tree",diff:"easy"},{name:"Diameter of Binary Tree",diff:"medium"},{name:"Maximum path sum",diff:"hard"},
+    {name:"Check if the tree is height-balanced",diff:"medium"},{name:"LCA in Binary Tree",diff:"medium"},{name:"Check if two trees are identical",diff:"easy"},
+    {name:"Zigzag Traversal",diff:"medium"},{name:"Boundary Traversal",diff:"medium"}
+  ]},
+  { name: "Binary Tree — Part III", day: "Day 27–28", questions: [
+    {name:"Symmetric Binary Tree",diff:"easy"},{name:"Flatten Binary Tree to LinkedList",diff:"medium"},{name:"Check Children Sum in a Binary Tree",diff:"medium"},
+    {name:"Print all nodes at K distance",diff:"medium"},{name:"Minimum time to BURN the Binary Tree",diff:"hard"},{name:"Count nodes in Complete Binary Tree",diff:"medium"},
+    {name:"Construct Binary Tree from Preorder and Inorder",diff:"medium"}
+  ]},
+  { name: "BST — Part I", day: "Day 29–30", questions: [
+    {name:"Search in BST",diff:"easy"},{name:"Construct BST from given keys",diff:"medium"},{name:"Construct BST from Preorder",diff:"medium"},
+    {name:"Check if a BT is BST or not",diff:"medium"},{name:"Find LCA of two nodes in BST",diff:"easy"},{name:"Find Kth smallest/largest",diff:"medium"},
+    {name:"Find a pair with given sum in BST",diff:"medium"}
+  ]},
+  { name: "BST — Part II", day: "Day 30–31", questions: [
+    {name:"BST Iterator",diff:"medium"},{name:"Size of Largest BST in Binary Tree",diff:"hard"},{name:"Serialize and Deserialize BT",diff:"hard"},
+    {name:"Median in a stream of running integers",diff:"hard"},{name:"K-th Largest in stream",diff:"medium"},{name:"Distinct Numbers in Window",diff:"medium"},
+    {name:"K-th Largest in Unsorted Array",diff:"medium"},{name:"Flood Fill Algorithm",diff:"easy"}
+  ]},
+  { name: "Graphs — Part I", day: "Day 33–36", questions: [
+    {name:"Clone a graph",diff:"medium"},{name:"DFS",diff:"medium"},{name:"BFS",diff:"medium"},
+    {name:"Detect cycle in undirected graph (BFS)",diff:"medium"},{name:"Detect cycle in undirected graph (DFS)",diff:"medium"},{name:"Detect cycle in directed graph (BFS)",diff:"medium"},
+    {name:"Detect cycle in directed graph (DFS)",diff:"medium"},{name:"Topological Sort (BFS)",diff:"medium"},{name:"Topological Sort (DFS)",diff:"medium"},
+    {name:"Number of islands",diff:"medium"},{name:"Bipartite Check (BFS)",diff:"medium"},{name:"Bipartite Check (DFS)",diff:"medium"}
+  ]},
+  { name: "Graphs — Part II", day: "Day 36–38", questions: [
+    {name:"Strongly Connected Components (Kosaraju's Algorithm)",diff:"hard"},{name:"Dijkstra's Algorithm",diff:"medium"},{name:"Bellman-Ford Algorithm",diff:"medium"},
+    {name:"Floyd Warshall Algorithm",diff:"medium"},{name:"MST using Prim's Algorithm",diff:"medium"},{name:"MST using Kruskal's Algorithm",diff:"medium"}
+  ]},
+  { name: "Dynamic Programming — Part I", day: "Day 39–42", questions: [
+    {name:"Max Product Subarray",diff:"medium"},{name:"Longest Increasing Subsequence",diff:"medium"},{name:"Longest Common Subsequence",diff:"medium"},
+    {name:"0/1 Knapsack",diff:"medium"},{name:"Edit Distance",diff:"hard"},{name:"Maximum sum increasing subsequence",diff:"medium"},
+    {name:"Matrix Chain Multiplication",diff:"hard"}
+  ]},
+  { name: "Dynamic Programming — Part II", day: "Day 42–45", questions: [
+    {name:"Minimum sum partition",diff:"hard"},{name:"Count number of ways to cover distance",diff:"medium"},{name:"Egg dropping problem",diff:"hard"},
+    {name:"Word Break",diff:"medium"},{name:"Palindrome Partitioning",diff:"hard"},{name:"Maximum profit in job scheduling",diff:"hard"},
+    {name:"Minimum number of coins",diff:"medium"},{name:"Minimum cost for Cutting a Stick",diff:"hard"}
+  ]},
+  { name: "Tries", day: "Day 46–48", questions: [
+    {name:"Implement Trie (Prefix Tree)",diff:"medium"},{name:"Implement Trie – II",diff:"medium"},{name:"Longest String with All Prefixes",diff:"medium"},
+    {name:"Count Distinct Substrings",diff:"hard"},{name:"Maximum XOR with an element from array",diff:"hard"},{name:"Maximum XOR of two numbers in an array",diff:"medium"},
+    {name:"Word Search II",diff:"hard"}
+  ]}
+];
+
+const QUOTES = [
+  "If you are sad, you work. If you are happy, you work. If you are tired, you work. There is no other state.",
+  "The job market is brutal. There are 1000 people applying for your dream job. Are you the best one?",
+  "Consistent is the new gifted. Show up every single day.",
+  "You don't have to be the smartest in the room. You have to be the most prepared.",
+  "Your competition doesn't take days off. Why are you?",
+  "Focused work for 3 hours > distracted work for 10 hours.",
+  "3 problems a day. 21 a week. 90 a month. You will crack any interview.",
+  "The algorithms you skip today will be asked in your interview tomorrow.",
+  "Pain now. Offer letter later. Choose.",
+  "Average people wait for motivation. Top performers build discipline.",
+  "One day you'll look back and realize the grind was worth it.",
+  "Nobody remembers the person who almost cracked Google.",
+  "Hard work doesn't guarantee success. But not working guarantees failure.",
+  "Code until your fingers hurt. Then debug.",
+  "LeetCode today. Dream company tomorrow.",
+  "The gap between you and your dream job is a few hundred problems.",
+  "Stop watching others get placed. Start being that person.",
+  "Every solved problem is a brick in your career. Keep laying them.",
+  "You're not behind. You're exactly where your effort put you.",
+  "There's always someone grinding harder than you. Match them."
+];
+
+const WEEKS = [
+  { week: 1, title: "Foundation Sprint · Arrays + Frontend Basics", tasks: [
+    "DSA: Complete Arrays Part I & II (12 problems on LeetCode)",
+    "Create LeetCode, GFG, GitHub accounts — push something Day 1",
+    "Domain: HTML5 + CSS Flexbox/Grid — build a static page",
+    "Watch Striver's array video playlist (1 topic/day)",
+    "Join a placement prep Discord or Telegram group"
+  ]},
+  { week: 2, title: "Arrays Done · JavaScript Begins", tasks: [
+    "DSA: Finish Arrays Part III & IV + start Linked Lists (18 problems)",
+    "Domain: JavaScript ES6+ — variables, functions, DOM, events",
+    "Build a JS project: todo app or calculator (no frameworks)",
+    "Participate in one CodeChef/Codeforces contest",
+    "Revise all array patterns — write them in your own words"
+  ]},
+  { week: 3, title: "Linked Lists + React Intro", tasks: [
+    "DSA: Complete Linked Lists all parts + Greedy (24 problems)",
+    "Domain: Start React — components, props, useState, useEffect",
+    "Build a React weather app using a public API",
+    "Log at least 1 failure in the Failure Book this week",
+    "Review time complexity of every solved problem"
+  ]},
+  { week: 4, title: "Trees Start · Flask Backend Begins", tasks: [
+    "DSA: Binary Search + Heaps + Stack & Queue (21+ problems)",
+    "Domain: Flask — routes, REST API, JSON responses, Postman testing",
+    "Connect your React frontend to a Flask API endpoint",
+    "One full mock interview session (LeetCode Mock Test)",
+    "Solve Medium difficulty problems only this week — no easy"
+  ]},
+  { week: 5, title: "Trees Deep + AI Integration Starts 🤖", tasks: [
+    "DSA: All Binary Trees + BST complete (42 problems total)",
+    "Domain: OpenAI / Gemini API — make your first AI API call",
+    "Add a chatbot feature to your existing Flask app",
+    "Participate in a rated contest (CodeChef Div 3 or CF Div 3)",
+    "Revise all tree traversal patterns — draw them out"
+  ]},
+  { week: 6, title: "Graphs + LangChain + RAG", tasks: [
+    "DSA: Complete Graphs all parts (18 problems)",
+    "Domain: LangChain basics — chains, memory, document loaders",
+    "Build a RAG app: upload PDF → ask questions from it",
+    "Mock interview under time pressure (45 min, no hints)",
+    "Add a vector database (FAISS) to your AI project"
+  ]},
+  { week: 7, title: "DP Mastery + Capstone Project Launch 🚀", tasks: [
+    "DSA: DP Part I + II + Tries (22 problems) — full revision",
+    "Domain: Complete your Full Stack + AI capstone project",
+    "Deploy: backend on Render, frontend on Vercel",
+    "Full LeetCode mock interview + fix all failure book items",
+    "Update LinkedIn, write project descriptions, apply to 5+ companies"
+  ]},
+];
+
+const STATE = {
+  streak: JSON.parse(localStorage.getItem('streak') || '[]'),
+  dsaDone: JSON.parse(localStorage.getItem('dsaDone') || '{}'),
+  failures: JSON.parse(localStorage.getItem('failures') || '[]'),
+  startDay: localStorage.getItem('startDay') || new Date().toISOString(),
+  challenges: JSON.parse(localStorage.getItem('challenges') || '{}'),
+};
+
+if (!localStorage.getItem('startDay')) localStorage.setItem('startDay', STATE.startDay);
+
+function save() {
+  localStorage.setItem('streak', JSON.stringify(STATE.streak));
+  localStorage.setItem('dsaDone', JSON.stringify(STATE.dsaDone));
+  localStorage.setItem('failures', JSON.stringify(STATE.failures));
+  localStorage.setItem('challenges', JSON.stringify(STATE.challenges));
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+
+function switchTab(id, el) {
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const parent = el.closest('.page');
+  parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+// ─── DSA ─────────────────────────────────────────────────────────────────────
+
+function renderDSA() {
+  const container = document.getElementById('dsa-topics');
+  container.innerHTML = '';
+  let totalDone = 0;
+  DSA_TOPICS.forEach((topic, ti) => {
+    const doneCt = topic.questions.filter((_,qi) => STATE.dsaDone[`${ti}-${qi}`]).length;
+    totalDone += doneCt;
+    const block = document.createElement('div');
+    block.className = 'topic-block';
+    block.innerHTML = `
+      <div class="topic-header" onclick="toggleTopic(this)">
+        <div>
+          <span class="topic-name">${topic.name}</span>
+          <span style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-left:10px">${topic.day}</span>
+        </div>
+        <div class="topic-meta">
+          <span class="topic-count">${doneCt}/${topic.questions.length}</span>
+          <div style="width:60px;height:3px;background:var(--border);border-radius:2px;overflow:hidden">
+            <div style="height:100%;background:var(--green);width:${(doneCt/topic.questions.length)*100}%;transition:width 0.3s"></div>
+          </div>
+          <span class="topic-chevron">▶</span>
+        </div>
+      </div>
+      <div class="topic-questions">
+        ${topic.questions.map((q, qi) => `
+          <div class="question-row ${STATE.dsaDone[`${ti}-${qi}`] ? 'done' : ''}" id="qrow-${ti}-${qi}">
+            <div class="q-check ${STATE.dsaDone[`${ti}-${qi}`] ? 'done' : ''}" onclick="toggleQ(${ti},${qi})">${STATE.dsaDone[`${ti}-${qi}`] ? '✓' : ''}</div>
+            <span class="q-name">${q.name}</span>
+            <span class="diff-badge ${q.diff}">${q.diff}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(block);
+  });
+
+  const total = DSA_TOPICS.reduce((s, t) => s + t.questions.length, 0);
+  const pct = Math.round((totalDone / total) * 100);
+  document.getElementById('dsa-done-count').textContent = totalDone;
+  document.getElementById('dsa-main-bar').style.width = pct + '%';
+  document.getElementById('stat-dsa').textContent = totalDone;
+  document.getElementById('stat-dsa-pct').textContent = pct + '%';
+  document.getElementById('dsa-bar').style.width = pct + '%';
+}
+
+function toggleTopic(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+function toggleQ(ti, qi) {
+  const key = `${ti}-${qi}`;
+  STATE.dsaDone[key] = !STATE.dsaDone[key];
+  save();
+  renderDSA();
+}
+
+// ─── STREAK ───────────────────────────────────────────────────────────────────
+
+function renderStreak() {
+  const grid = document.getElementById('streak-grid');
+  grid.innerHTML = '';
+  const dayNum = getDayNum();
+  document.getElementById('currentDay').textContent = dayNum;
+  document.getElementById('td-num').textContent = dayNum;
+
+  for (let i = 1; i <= 50; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot' + (STATE.streak.includes(i) ? ' done' : '') + (i === dayNum ? ' today' : '');
+    dot.title = `Day ${i}`;
+    grid.appendChild(dot);
+  }
+
+  const streak = STATE.streak.length;
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-streak-pct').textContent = Math.round((streak / 50) * 100) + '%';
+  document.getElementById('streak-bar').style.width = (streak / 50 * 100) + '%';
+}
+
+function getDayNum() {
+  const start = new Date(STATE.startDay);
+  const now = new Date();
+  const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
+  return Math.min(Math.max(diff, 1), 50);
+}
+
+function markToday() {
+  const d = getDayNum();
+  if (!STATE.streak.includes(d)) {
+    STATE.streak.push(d);
+    save();
+    renderStreak();
+  }
+}
+
+// ─── PLANNER ─────────────────────────────────────────────────────────────────
+
+const PLANNER_DATA = [
+  // Days 1-10: Arrays + LL fundamentals
+  {day:1,focus:"Arrays I",tasks:["Set Matrix Zeroes","Pascal's Triangle","Next Permutation"],type:"dsa"},
+  {day:2,focus:"Arrays I–II",tasks:["Kadane's Algorithm","Sort 012","Stock Buy & Sell"],type:"dsa"},
+  {day:3,focus:"Arrays II",tasks:["Rotate Matrix","Merge Intervals","Merge Sorted Arrays"],type:"dsa"},
+  {day:4,focus:"Arrays II–III",tasks:["Find Duplicate","Repeat & Missing","Count Inversions"],type:"dsa"},
+  {day:5,focus:"Arrays III",tasks:["Search 2D Matrix","Pow(x,n)","Majority Element I"],type:"dsa"},
+  {day:6,focus:"Arrays III–IV",tasks:["Majority Element II","Grid Unique Paths","Reverse Pairs"],type:"dsa"},
+  {day:7,focus:"Arrays IV",tasks:["2 Sum","4 Sum","Longest Consecutive Seq"],type:"dsa"},
+  {day:8,focus:"Arrays IV",tasks:["Largest Subarray Sum 0","Count XOR subarrays","Longest no-repeat substring"],type:"dsa"},
+  {day:9,focus:"Linked List I",tasks:["Reverse LL","Find Middle","Merge Two Sorted LL"],type:"dsa"},
+  {day:10,focus:"Linked List I",tasks:["Remove Nth from end","Add Two Numbers","Delete Given Node"],type:"dsa"},
+  // Days 11-20
+  {day:11,focus:"Linked List II",tasks:["Find Intersection","Detect Cycle","Reverse LL in K groups"],type:"dsa"},
+  {day:12,focus:"LL + Greedy",tasks:["LL Palindrome","N Meetings in Room","Min Platforms"],type:"dsa"},
+  {day:13,focus:"Greedy",tasks:["Job Sequencing","Fractional Knapsack","Min Coins"],type:"dsa"},
+  {day:14,focus:"Recursion I",tasks:["Subset Sums","Subsets II","Combination Sum I"],type:"dsa"},
+  {day:15,focus:"Recursion II",tasks:["Combination Sum II","Palindrome Partitioning","Kth Permutation"],type:"dsa"},
+  {day:16,focus:"Backtracking",tasks:["N Queens","Sudoku Solver","M Coloring"],type:"dsa"},
+  {day:17,focus:"Binary Search I",tasks:["Nth Root","Find in Rotated Array","Peak Element"],type:"dsa"},
+  {day:18,focus:"Binary Search II",tasks:["Single Element","Median of 2 sorted","K-th element 2 sorted"],type:"dsa"},
+  {day:19,focus:"Heaps",tasks:["Kth Largest","Max Sum Combination","Merge K Sorted"],type:"dsa"},
+  {day:20,focus:"Stack & Queue I",tasks:["Next Greater Element","Check Balanced Parens","Sort a Stack"],type:"dsa"},
+  // Days 21-30
+  {day:21,focus:"Stack & Queue II",tasks:["LRU Cache","Largest Rectangle Histogram","Sliding Window Max"],type:"dsa"},
+  {day:22,focus:"Strings I",tasks:["Reverse Words","Longest Palindrome","Roman to Integer"],type:"dsa"},
+  {day:23,focus:"Strings II",tasks:["KMP Algorithm","Check Anagram","Compare Version Numbers"],type:"dsa"},
+  {day:24,focus:"Binary Tree I",tasks:["Inorder Traversal","Morris Traversal","Level Order"],type:"dsa"},
+  {day:25,focus:"Binary Tree I",tasks:["Left Right View","Top/Bottom View","Max Width of BT"],type:"dsa"},
+  {day:26,focus:"Binary Tree II",tasks:["Height BT","Diameter","Max Path Sum"],type:"dsa"},
+  {day:27,focus:"Binary Tree III",tasks:["LCA BT","Identical Trees","Zigzag Traversal"],type:"dsa"},
+  {day:28,focus:"Binary Tree III",tasks:["Flatten BT to LL","All Nodes at K dist","Burn Binary Tree"],type:"dsa"},
+  {day:29,focus:"BST I",tasks:["Search in BST","Construct BST","Validate BST"],type:"dsa"},
+  {day:30,focus:"BST II",tasks:["LCA in BST","Kth smallest/largest","Pair Sum in BST"],type:"dsa"},
+  // Days 31-40
+  {day:31,focus:"BST + Revision",tasks:["BST Iterator","Largest BST in BT","Serialize BT"],type:"dsa"},
+  {day:32,focus:"Revision Day",tasks:["Revise Arrays patterns","Revise LL patterns","Revise Tree patterns"],type:"revision"},
+  {day:33,focus:"Graphs I",tasks:["DFS","BFS","Detect Cycle Undirected"],type:"dsa"},
+  {day:34,focus:"Graphs I",tasks:["Detect Cycle Directed","Topological Sort BFS","Topological Sort DFS"],type:"dsa"},
+  {day:35,focus:"Graphs I",tasks:["Number of Islands","Bipartite Check BFS","Bipartite Check DFS"],type:"dsa"},
+  {day:36,focus:"Graphs II",tasks:["Dijkstra's Algorithm","Bellman-Ford","Floyd Warshall"],type:"dsa"},
+  {day:37,focus:"Graphs II",tasks:["Kruskal's MST","Prim's MST","Strongly Connected Components"],type:"dsa"},
+  {day:38,focus:"Graph Revision",tasks:["Revise all graph algorithms","Solve 2 graph problems on LeetCode","Attempt contest"],type:"revision"},
+  {day:39,focus:"DP I",tasks:["Max Product Subarray","LIS","LCS"],type:"dsa"},
+  {day:40,focus:"DP I",tasks:["0/1 Knapsack","Edit Distance","Matrix Chain Multiplication"],type:"dsa"},
+  // Days 41-50
+  {day:41,focus:"DP II",tasks:["Minimum Sum Partition","Count ways to cover distance","Egg Drop"],type:"dsa"},
+  {day:42,focus:"DP II",tasks:["Word Break","Palindrome Partition DP","Min Coin Change"],type:"dsa"},
+  {day:43,focus:"Tries",tasks:["Implement Trie I","Implement Trie II","Longest String with Prefixes"],type:"dsa"},
+  {day:44,focus:"Tries + Mixed",tasks:["Count Distinct Substrings","Max XOR two numbers","Word Search II"],type:"dsa"},
+  {day:45,focus:"Complete Revision",tasks:["Revise DP patterns","Revise Backtracking","Revise Hard problems"],type:"revision"},
+  {day:46,focus:"Mock Interview",tasks:["LeetCode Mock Interview","Time yourself strictly","Review all mistakes"],type:"mock"},
+  {day:47,focus:"Company Prep",tasks:["Top Amazon problems","System design basics","Behavioral prep"],type:"prep"},
+  {day:48,focus:"Mock + Domain",tasks:["Full mock test (90 min)","Domain project update","Review failure book"],type:"mock"},
+  {day:49,focus:"Final Revision",tasks:["Revise most missed patterns","Random 3 problems","Study CS fundamentals"],type:"revision"},
+  {day:50,focus:"LAUNCH DAY 🚀",tasks:["Apply to 5+ companies","Update LinkedIn + Resume","You made it — keep grinding"],type:"launch"},
+];
+
+function renderPlanner() {
+  const container = document.getElementById('planner-days');
+  container.innerHTML = '';
+  const dayNum = getDayNum();
+
+  for (let w = 0; w < 7; w++) {
+    const wLabel = document.createElement('div');
+    wLabel.className = 'week-label';
+    wLabel.textContent = `Week ${w + 1}`;
+    container.appendChild(wLabel);
+
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:4px';
+
+    for (let d = 0; d < 7; d++) {
+      const idx = w * 7 + d;
+      if (idx >= PLANNER_DATA.length) break;
+      const data = PLANNER_DATA[idx];
+      const card = document.createElement('div');
+      const isToday = data.day === dayNum;
+      const isPast = data.day < dayNum;
+      const isDone = STATE.streak.includes(data.day);
+      card.className = `day-card ${isToday ? 'today' : ''} ${isDone ? 'completed' : ''}`;
+      card.innerHTML = `
+        <div class="day-num-large">D${data.day}</div>
+        <div style="font-size:11px;font-weight:700;margin-top:4px;color:${isToday ? 'var(--accent)' : 'var(--text)'}">${data.focus}</div>
+        <div class="day-tasks">
+          ${data.tasks.map(t => `<div class="day-task-item">${t}</div>`).join('')}
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+    container.appendChild(grid);
+  }
+}
+
+function render20DayPlan() {
+  const container = document.getElementById('planner-20days');
+  container.innerHTML = '';
+  const phases = [
+    { label: "Phase 1: DSA Foundation (Days 1–7)", color: "var(--blue)", items: [
+      "Day 1–2: Arrays I & II — Core manipulation patterns",
+      "Day 3–4: Arrays III & IV — Advanced, sliding window",
+      "Day 5–6: Linked Lists — All parts",
+      "Day 7: Greedy + Recursion intro"
+    ]},
+    { label: "Phase 2: Core Algorithms (Days 8–14)", color: "var(--accent)", items: [
+      "Day 8–9: Recursion & Backtracking (N-Queens, Sudoku)",
+      "Day 10–11: Binary Search — All 8 problems",
+      "Day 12: Heaps + Stack & Queue I",
+      "Day 13: Stack & Queue II (LRU, Histogram)",
+      "Day 14: Strings — Both parts"
+    ]},
+    { label: "Phase 3: Trees & Graphs Sprint (Days 15–18)", color: "var(--accent2)", items: [
+      "Day 15–16: All Binary Tree problems (3 parts)",
+      "Day 17: BST complete",
+      "Day 18: Graph fundamentals (BFS, DFS, cycles)"
+    ]},
+    { label: "Phase 4: Advanced + Interview Prep (Days 19–20)", color: "var(--green)", items: [
+      "Day 19: Dynamic Programming I + II overview",
+      "Day 20: Tries + Full revision + Mock interview"
+    ]},
+  ];
+
+  phases.forEach(ph => {
+    const block = document.createElement('div');
+    block.style.cssText = `background:var(--surface);border:1px solid var(--border);border-left:3px solid ${ph.color};border-radius:10px;padding:20px;margin-bottom:14px`;
+    block.innerHTML = `
+      <div style="font-size:14px;font-weight:800;margin-bottom:12px;color:var(--text)">${ph.label}</div>
+      ${ph.items.map(item => `<div style="font-size:12px;color:var(--text2);margin-bottom:6px;padding-left:12px;position:relative">
+        <span style="position:absolute;left:0;color:${ph.color}">›</span>${item}
+      </div>`).join('')}
+    `;
+    container.appendChild(block);
+  });
+
+  container.insertAdjacentHTML('beforeend', `
+    <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.25);border-radius:10px;padding:16px;margin-top:8px">
+      <div style="font-size:13px;color:var(--red);font-weight:700;margin-bottom:6px">⚠️ 20-Day Intensity Warning</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6">This is a compressed sprint — 9+ problems per day. Only do this if you have no classes or minimal obligations. Quality > speed. If you can't maintain this pace, switch to the 50-day plan.</div>
+    </div>
+  `);
+}
+
+// ─── CHALLENGES ───────────────────────────────────────────────────────────────
+
+function renderChallenges() {
+  const container = document.getElementById('weekly-challenges');
+  container.innerHTML = '';
+  WEEKS.forEach((w, wi) => {
+    const div = document.createElement('div');
+    div.className = 'challenge-card';
+    div.dataset.week = w.week;
+    div.innerHTML = `
+      <div class="challenge-title">${w.title}</div>
+      <div class="challenge-tasks">
+        ${w.tasks.map((t, ti) => {
+          const key = `w${wi}-t${ti}`;
+          const done = STATE.challenges[key];
+          return `<div class="c-task">
+            <div class="c-check ${done ? 'done' : ''}" onclick="toggleChallenge('${key}', this)">${done ? '✓' : ''}</div>
+            <span ${done ? 'style="text-decoration:line-through;color:var(--text3)"' : ''}>${t}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+    container.insertAdjacentHTML('beforeend', '<div style="height:14px"></div>');
+  });
+}
+
+function toggleChallenge(key, el) {
+  const wasOn = el.classList.contains('done');
+  STATE.challenges[key] = !wasOn;
+  el.classList.toggle('done', !wasOn);
+  el.textContent = wasOn ? '' : '✓';
+  const span = el.nextElementSibling;
+  if (wasOn) span.removeAttribute('style');
+  else span.style.cssText = 'text-decoration:line-through;color:var(--text3)';
+  save();
+}
+
+// ─── QUOTES ───────────────────────────────────────────────────────────────────
+
+let quoteIdx = 0;
+
+function renderQuotesWall() {
+  const container = document.getElementById('quotes-wall');
+  container.innerHTML = '';
+  QUOTES.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'quote-card';
+    card.innerHTML = `<div class="quote-text">${q}</div>`;
+    container.appendChild(card);
+  });
+}
+
+function newQuote() {
+  quoteIdx = (quoteIdx + 1) % QUOTES.length;
+  document.getElementById('daily-quote').textContent = '"' + QUOTES[quoteIdx] + '"';
+}
+
+// ─── FAILURE BOOK ────────────────────────────────────────────────────────────
+
+function logFailure() {
+  const what = document.getElementById('fail-what').value.trim();
+  const lesson = document.getElementById('fail-lesson').value.trim();
+  if (!what) return;
+
+  const entry = { what, lesson, day: getDayNum(), date: new Date().toLocaleDateString() };
+  STATE.failures.push(entry);
+  save();
+
+  document.getElementById('fail-what').value = '';
+  document.getElementById('fail-lesson').value = '';
+  renderFailures();
+  document.getElementById('stat-failures').textContent = STATE.failures.length;
+}
+
+function renderFailures() {
+  const container = document.getElementById('failure-list');
+  const entries = STATE.failures.slice().reverse();
+  const userEntries = entries.map(e => `
+    <div class="failure-entry">
+      <div class="failure-date">Day ${e.day} · ${e.date}</div>
+      <div class="failure-text">${e.what}</div>
+      ${e.lesson ? `<div class="failure-lesson">→ Lesson: ${e.lesson}</div>` : ''}
+    </div>
+  `).join('');
+
+  container.innerHTML = userEntries + `
+    <div class="failure-entry">
+      <div class="failure-date">Day 1 · Starter Entry</div>
+      <div class="failure-text">This is your failure book. Every time you skip a day, fail a problem, bomb a mock — write it here. The goal is not to be ashamed. The goal is to never repeat it.</div>
+      <div class="failure-lesson">→ Lesson: Logging failure is the first step to eliminating it.</div>
+    </div>
+  `;
+}
+
+// ─── DOMAIN ───────────────────────────────────────────────────────────────────
+
+const DOMAIN_ROADMAPS = {
+  fullstack: `
+    <div style="font-size:13px;color:var(--text2);line-height:1.8">
+      <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px">Full Stack + AI Engineer — Your 50-Day Roadmap</div>
+      <div style="font-size:11px;font-family:var(--mono);color:var(--text3);margin-bottom:16px">3rd Year · Python+Linux background · 3–4 hrs/day · Target: SDE / AI Engineer roles</div>
+
+      <div style="background:rgba(232,255,71,0.06);border:1px solid rgba(232,255,71,0.15);border-radius:8px;padding:12px;margin-bottom:18px;font-size:12px;color:var(--accent)">
+        ✦ You won't just build websites. You will build AI-powered products. That's what gets you hired in 2025.
+      </div>
+
+      <div style="margin-bottom:18px">
+        <div style="font-size:12px;font-weight:800;color:var(--blue);letter-spacing:1px;text-transform:uppercase;font-family:var(--mono);margin-bottom:8px">Phase 1 — Frontend Foundation · Days 1–8</div>
+        <div style="padding-left:12px;border-left:2px solid var(--blue)">
+          HTML5 semantics, CSS Flexbox + Grid, responsive design. Then JavaScript — ES6+, DOM, async/await, fetch, closures. JS is the hiring filter. Don't skip it.<br>
+          <span style="color:var(--text3)">→ Deliverable: 1 clean portfolio page live on GitHub Pages</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:18px">
+        <div style="font-size:12px;font-weight:800;color:var(--accent);letter-spacing:1px;text-transform:uppercase;font-family:var(--mono);margin-bottom:8px">Phase 2 — React + Python Backend · Days 9–22</div>
+        <div style="padding-left:12px;border-left:2px solid var(--accent)">
+          React: components, hooks (useState/useEffect), React Router, API calls from frontend. Then Flask: REST API design, routes, request/response, JWT auth, CORS. You know Python — Flask will take you 3 days to pick up.<br>
+          <span style="color:var(--text3)">→ Deliverable: Full stack app (React frontend + Flask API + PostgreSQL DB)</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:18px">
+        <div style="font-size:12px;font-weight:800;color:var(--purple);letter-spacing:1px;text-transform:uppercase;font-family:var(--mono);margin-bottom:8px">Phase 3 — AI Integration · Days 23–36</div>
+        <div style="padding-left:12px;border-left:2px solid var(--purple)">
+          This is where you separate from 90% of candidates.<br><br>
+          <strong style="color:var(--text)">Week 1 of AI:</strong> OpenAI / Gemini API — chat completions, prompt engineering, streaming responses. Build a chatbot inside your existing app.<br>
+          <strong style="color:var(--text)">Week 2 of AI:</strong> LangChain basics — chains, memory, document loaders. Build a RAG (Retrieval Augmented Generation) app — upload a PDF, ask questions from it.<br>
+          <strong style="color:var(--text)">Week 3 of AI:</strong> Vector databases (FAISS or ChromaDB), embeddings, semantic search. These are the backbone of real AI products.<br>
+          <span style="color:var(--text3)">→ Deliverable: AI-powered app with working chatbot or document Q&A feature</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:18px">
+        <div style="font-size:12px;font-weight:800;color:var(--accent2);letter-spacing:1px;text-transform:uppercase;font-family:var(--mono);margin-bottom:8px">Phase 4 — Capstone AI Product · Days 37–46</div>
+        <div style="padding-left:12px;border-left:2px solid var(--accent2)">
+          Build one complete AI-powered product. Ideas based on your profile:<br>
+          · <strong style="color:var(--text)">AI Resume Screener</strong> — upload resumes, AI ranks and gives feedback<br>
+          · <strong style="color:var(--text)">Smart Notes App</strong> — take notes, ask AI questions about them<br>
+          · <strong style="color:var(--text)">College Query Bot</strong> — RAG chatbot trained on college data<br>
+          · <strong style="color:var(--text)">Code Reviewer App</strong> — paste code, get AI review + suggestions<br>
+          Full stack: React UI + Flask backend + SQL DB + AI feature + deployed.<br>
+          <span style="color:var(--text3)">→ This single project can carry your entire interview</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px">
+        <div style="font-size:12px;font-weight:800;color:var(--green);letter-spacing:1px;text-transform:uppercase;font-family:var(--mono);margin-bottom:8px">Phase 5 — Deploy + Interview Prep · Days 47–50</div>
+        <div style="padding-left:12px;border-left:2px solid var(--green)">
+          Deploy on Render (backend) + Vercel (frontend). Write README. Record a 2-min demo video. Update LinkedIn headline to "Full Stack + AI Engineer". Apply to 10 companies minimum.<br>
+          <span style="color:var(--text3)">→ You now have a portfolio that 95% of applicants don't</span>
+        </div>
+      </div>
+
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:18px">
+        <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:8px">Resources to use (free)</div>
+        <div style="font-size:11px;color:var(--text2);font-family:var(--mono);line-height:2">
+          Frontend: The Odin Project, javascript.info<br>
+          React: React docs (react.dev), Scrimba React course<br>
+          Flask: Flask official docs, CS50 Python<br>
+          AI/LangChain: LangChain docs, deeplearning.ai short courses (free)<br>
+          Deployment: Render.com, Vercel.com (both free tier)
+        </div>
+      </div>
+    </div>
+  `,
+  ml: `
+    <div style="font-size:13px;color:var(--text2);line-height:1.8">
+      <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px">Machine Learning / AI — 50 Day Track</div>
+      <strong style="color:var(--accent)">Days 1–8:</strong> Python mastery — NumPy, Pandas, Matplotlib, data manipulation.<br>
+      <strong style="color:var(--accent)">Days 9–18:</strong> Math for ML — Linear Algebra, Probability, Statistics (3Blue1Brown + Khan).<br>
+      <strong style="color:var(--accent)">Days 19–28:</strong> Core ML algorithms — Linear/Logistic Regression, Trees, SVM, Clustering.<br>
+      <strong style="color:var(--accent)">Days 29–36:</strong> Sklearn projects. Kaggle beginner competition. EDA + Feature Engineering.<br>
+      <strong style="color:var(--accent)">Days 37–44:</strong> Deep Learning intro — Neural nets, PyTorch basics, Image classification.<br>
+      <strong style="color:var(--accent)">Days 45–50:</strong> 2 Kaggle notebooks published. ML project with deployment. Resume ready.
+    </div>
+  `,
+  competitive: `
+    <div style="font-size:13px;color:var(--text2);line-height:1.8">
+      <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px">Competitive Programming — 50 Day Track</div>
+      <strong style="color:var(--accent)">Days 1–10:</strong> Master Graphs — DFS/BFS, topological sort, shortest paths, spanning trees.<br>
+      <strong style="color:var(--accent)">Days 11–20:</strong> Dynamic Programming — all patterns, bottom-up & top-down.<br>
+      <strong style="color:var(--accent)">Days 21–28:</strong> OS fundamentals — processes, scheduling, memory management.<br>
+      <strong style="color:var(--accent)">Days 29–34:</strong> DBMS — SQL queries, normalization, transactions, indexing.<br>
+      <strong style="color:var(--accent)">Days 35–40:</strong> Computer Networks — OSI model, TCP/IP, HTTP, DNS.<br>
+      <strong style="color:var(--accent)">Days 41–50:</strong> OOP concepts, system design basics, participate in 5 rated contests.
+    </div>
+  `,
+  devops: `
+    <div style="font-size:13px;color:var(--text2);line-height:1.8">
+      <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px">Cloud / DevOps / Backend — 50 Day Track</div>
+      <strong style="color:var(--accent)">Days 1–8:</strong> Linux command line mastery — bash, file system, permissions, scripting.<br>
+      <strong style="color:var(--accent)">Days 9–16:</strong> Python/Go basics for scripting. REST APIs, JSON, HTTP fundamentals.<br>
+      <strong style="color:var(--accent)">Days 17–24:</strong> Docker — containers, images, Dockerfile, docker-compose.<br>
+      <strong style="color:var(--accent)">Days 25–32:</strong> AWS fundamentals — EC2, S3, IAM, VPC, Lambda. Get AWS Cloud Practitioner cert.<br>
+      <strong style="color:var(--accent)">Days 33–40:</strong> CI/CD with GitHub Actions. Deploy a project pipeline.<br>
+      <strong style="color:var(--accent)">Days 41–50:</strong> Kubernetes basics. System design for backend. Portfolio + resume ready.
+    </div>
+  `
+};
+
+function selectDomain(el, domain) {
+  document.querySelectorAll('.domain-option').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+  const detail = document.getElementById('domain-detail');
+  detail.style.display = 'block';
+  document.getElementById('domain-roadmap-content').innerHTML = DOMAIN_ROADMAPS[domain];
+  localStorage.setItem('domain', domain);
+}
+
+// ─── TASKS ────────────────────────────────────────────────────────────────────
+
+function toggleTask(el) {
+  el.classList.toggle('done');
+  el.textContent = el.classList.contains('done') ? '✓' : '';
+  el.closest('.c-task').querySelector('span').style.textDecoration = el.classList.contains('done') ? 'line-through' : '';
+  el.closest('.c-task').querySelector('span').style.color = el.classList.contains('done') ? 'var(--text3)' : '';
+}
+
+function openAddTaskModal() { document.getElementById('task-modal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function addTask() {
+  const val = document.getElementById('new-task-input').value.trim();
+  if (!val) return;
+  const container = document.getElementById('today-tasks');
+  const div = document.createElement('div');
+  div.className = 'c-task';
+  div.innerHTML = `<div class="c-check" onclick="toggleTask(this)"></div><span>${val}</span>`;
+  container.appendChild(div);
+  document.getElementById('new-task-input').value = '';
+  closeModal('task-modal');
+}
+
+// ─── WEEKLY STATS ────────────────────────────────────────────────────────────
+
+function updateWeeklyStats() {
+  const dayNum = getDayNum();
+  const weekStart = Math.floor((dayNum - 1) / 7) * 7 + 1;
+  const weekEnd = weekStart + 6;
+  const weekDays = STATE.streak.filter(d => d >= weekStart && d <= weekEnd).length;
+  const weekDone = weekDays * 3; // 3 problems per day
+  document.getElementById('stat-week').textContent = weekDone;
+  const pct = Math.round((weekDone / 21) * 100);
+  document.getElementById('stat-week-pct').textContent = Math.min(pct, 100) + '%';
+  document.getElementById('week-bar').style.width = Math.min(pct, 100) + '%';
+  document.getElementById('stat-failures').textContent = STATE.failures.length;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+
+function init() {
+  // Set random daily quote
+  quoteIdx = Math.floor(Math.random() * QUOTES.length);
+  document.getElementById('daily-quote').textContent = '"' + QUOTES[quoteIdx] + '"';
+
+  renderDSA();
+  renderStreak();
+  renderPlanner();
+  render20DayPlan();
+  renderChallenges();
+  renderQuotesWall();
+  renderFailures();
+  updateWeeklyStats();
+
+  // Auto-select fullstack domain (personalised for this user), allow override
+  const savedDomain = localStorage.getItem('domain') || 'fullstack';
+  const opt = document.querySelector('.domain-option[onclick*="' + savedDomain + '"]');
+  if (opt) {
+    opt.classList.add('selected');
+    document.getElementById('domain-detail').style.display = 'block';
+    document.getElementById('domain-roadmap-content').innerHTML = DOMAIN_ROADMAPS[savedDomain];
+  }
+
+  // Show personalised profile banner on dashboard
+  const banner = document.createElement('div');
+  banner.style.cssText = 'background:rgba(232,255,71,0.05);border:1px solid rgba(232,255,71,0.12);border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap';
+  banner.innerHTML = '<div style="font-size:20px">⚡</div><div><div style="font-size:13px;font-weight:700;color:var(--text)">3rd Year · Full Stack + AI Engineer Track · 3–4 hrs/day</div><div style="font-size:11px;color:var(--text2);margin-top:3px;font-family:var(--mono)">Domain: Full Stack + AI (React · Flask · OpenAI/LangChain) · Target: SDE / AI Engineer roles</div></div><div style="margin-left:auto;font-size:11px;color:var(--accent);font-family:var(--mono);text-align:right">50-Day Sprint<br>Starts Today</div>';
+  const dashHeader = document.querySelector('#page-dashboard .page-header');
+  dashHeader.insertAdjacentElement('afterend', banner);
+}
+
+init();
+</script>
+</body>
+</html>
